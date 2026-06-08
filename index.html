@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Karnataka Gov Services</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            heading: ['Playfair Display', 'serif'],
+            body: ['DM Sans', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body { height: 100%; margin: 0; }
+    .glass { background: rgba(255,255,255,0.08); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.12); }
+    .card-hover { transition: all 0.3s ease; }
+    .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+    .fade-in { animation: fadeIn 0.6s ease forwards; opacity: 0; }
+    @keyframes fadeIn { to { opacity: 1; } }
+    .stagger-1 { animation-delay: 0.1s; }
+    .stagger-2 { animation-delay: 0.2s; }
+    .stagger-3 { animation-delay: 0.3s; }
+    .stagger-4 { animation-delay: 0.4s; }
+    .stagger-5 { animation-delay: 0.5s; }
+    .stagger-6 { animation-delay: 0.6s; }
+    .step-line::before { content: ''; position: absolute; left: 15px; top: 36px; bottom: -12px; width: 2px; background: linear-gradient(to bottom, #f59e0b, transparent); }
+    .tab-active { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1a1a2e; font-weight: 600; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #1a1a2e; }
+    ::-webkit-scrollbar-thumb { background: #f59e0b44; border-radius: 3px; }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ <script src="/_sdk/telemetry_sdk.js"></script></head>
+ <body class="h-full bg-[#0f0f23] text-gray-100 font-body overflow-auto">
+  <div id="app" class="w-full min-h-full"><!-- Header -->
+   <header class="w-full bg-gradient-to-r from-[#1a1a2e] via-[#16213e] to-[#1a1a2e] border-b border-amber-500/20 sticky top-0 z-50" style="backdrop-filter: blur(20px);">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+     <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center"><i data-lucide="landmark" class="w-5 h-5 text-[#1a1a2e]"></i>
+      </div>
+      <div>
+       <h1 id="site-title" class="font-heading text-xl font-bold text-amber-400">Your Gov Services</h1>
+       <p id="tagline" class="text-xs text-gray-400">Your one-stop government services guide</p>
+      </div>
+     </div>
+     <div class="flex items-center gap-2"><button onclick="showSection('nearby')" class="glass px-3 py-2 rounded-lg text-sm flex items-center gap-2 hover:bg-amber-500/20 transition"> <i data-lucide="map-pin" class="w-4 h-4 text-amber-400"></i> <span class="hidden sm:inline">Nearby Centers</span> </button>
+     </div>
+    </div>
+   </header><!-- Hero -->
+   <section class="w-full bg-gradient-to-b from-[#16213e] to-[#0f0f23] py-12 px-4">
+    <div class="max-w-4xl mx-auto text-center fade-in">
+     <h2 class="font-heading text-3xl md:text-4xl font-bold mb-4 bg-gradient-to-r from-amber-300 to-amber-500 bg-clip-text text-transparent">Find Government Services Instantly</h2>
+     <p class="text-gray-400 mb-8 max-w-2xl mx-auto">Step-by-step guides for government documents, scholarships, and services. Apply online with direct links.</p>
+     <div class="relative max-w-xl mx-auto"><i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"></i> <input id="searchInput" type="text" placeholder="Search services (e.g., birth certificate, bus pass, scholarship...)" class="w-full pl-12 pr-4 py-4 rounded-xl bg-[#1a1a2e] border border-gray-700 focus:border-amber-500 focus:outline-none text-gray-100 placeholder-gray-500" oninput="filterServices()">
+     </div>
+    </div>
+   </section><!-- Category Tabs -->
+   <section class="w-full px-4 py-4">
+    <div class="max-w-7xl mx-auto">
+     <div id="category-tabs" class="flex flex-wrap gap-2 mb-6 justify-center"><button onclick="filterByCategory('all')" class="px-4 py-2 rounded-lg text-sm transition tab-active" data-cat="all">All Services</button> <button onclick="filterByCategory('documents')" class="px-4 py-2 rounded-lg text-sm transition glass hover:bg-amber-500/20" data-cat="documents">Documents</button> <button onclick="filterByCategory('education')" class="px-4 py-2 rounded-lg text-sm transition glass hover:bg-amber-500/20" data-cat="education">Education</button> <button onclick="filterByCategory('transport')" class="px-4 py-2 rounded-lg text-sm transition glass hover:bg-amber-500/20" data-cat="transport">Transport</button> <button onclick="filterByCategory('welfare')" class="px-4 py-2 rounded-lg text-sm transition glass hover:bg-amber-500/20" data-cat="welfare">Welfare</button> <button onclick="filterByCategory('health')" class="px-4 py-2 rounded-lg text-sm transition glass hover:bg-amber-500/20" data-cat="health">Health</button>
+     </div>
+    </div>
+   </section><!-- Services Grid -->
+   <section id="services-section" class="w-full px-4 pb-12">
+    <div id="services-grid" class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    </div>
+   </section><!-- Service Detail Modal -->
+   <div id="detail-modal" class="fixed inset-0 z-[100] hidden">
+    <div class="absolute inset-0 bg-black/70" onclick="closeModal()"></div>
+    <div class="absolute inset-4 md:inset-8 lg:inset-12 bg-[#1a1a2e] rounded-2xl border border-gray-700 overflow-y-auto">
+     <div id="modal-content" class="p-6 md:p-8"></div>
+    </div>
+   </div><!-- Nearby Centers Section -->
+   <div id="nearby-section" class="fixed inset-0 z-[100] hidden">
+    <div class="absolute inset-0 bg-black/70" onclick="closeNearby()"></div>
+    <div class="absolute inset-4 md:inset-8 lg:inset-12 bg-[#1a1a2e] rounded-2xl border border-gray-700 overflow-y-auto">
+     <div class="p-6 md:p-8">
+      <div class="flex items-center justify-between mb-6">
+       <h2 class="font-heading text-2xl font-bold text-amber-400">Nearby Service Centers</h2><button onclick="closeNearby()" class="p-2 rounded-lg hover:bg-gray-700 transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-gray-400 mb-4">Government offices and service centers in Karnataka where you can apply in person.</p>
+      <div id="centers-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    const services = [
+      {
+        id: 'birth-cert',
+        title: 'Birth Certificate',
+        icon: 'baby',
+        category: 'documents',
+        desc: 'Apply for birth certificate online or at BBMP/Gram Panchayat offices.',
+        applyLink: 'https://crsorgi.gov.in/web/index.php/auth/login',
+        fee: '₹0 (within 21 days) / ₹50 (delayed)',
+        time: '7-15 days',
+        documents: ['Hospital discharge summary', 'Parents\' Aadhaar card', 'Marriage certificate', 'Address proof', 'Application form'],
+        steps: [
+          'Visit crsorgi.gov.in or nearest BBMP office',
+          'Register and fill the birth registration form',
+          'Upload required documents (hospital record, ID proof)',
+          'Submit application and note reference number',
+          'Verification by registrar within 7 days',
+          'Download certificate from portal or collect from office'
+        ],
+        offices: ['BBMP Head Office, Hudson Circle', 'Taluk Office in your jurisdiction', 'Gram Panchayat Office (rural areas)']
+      },
+      {
+        id: 'pan',
+        title: 'PAN Card Application',
+        icon: 'credit-card',
+        category: 'documents',
+        desc: 'Apply for new PAN card or correction.',
+        applyLink: 'https://www.onlineservices.nsdl.com/',
+        fee: '₹107',
+        time: '7-10 days',
+        documents: ['Aadhaar card', 'Photo', 'Signature'],
+        steps: ['Apply on NSDL portal', 'Upload documents', 'Pay fee', 'Receive PAN'
+        ],
+        offices: ['NSDL centers', 'UTIITSL centers,digital seva kendra']
+      },
+      {
+        id: 'aadhaar',
+        title: 'Aadhar card Services',
+        icon: 'badge',
+        category: 'documents',
+        desc: 'Apply or update Aadhaar card detail.',
+        applyLink: 'https://uidai.gov.in/',
+        fee: 'Free / ₹50 update',
+        time: '7-15 days',
+        documents: ['Proof of Identity', 'Proof of Address', 'Birth proof'],
+        steps: [
+          'Visit UIDAI portal', 'Book appointment', 'Visit Aadhaar center', 'Biometric verification'
+        ],
+        offices: ['Aadhaar Seva Kendra', 'Post Office Aadhaar centers']
+      },
+      {
+        id: 'driving-license',
+        title: 'Driving License',
+        icon: 'car',
+        category: 'documents',
+        desc: 'Apply for learner\'s license and permanent driving license in Karnataka.',
+        applyLink: 'https://parivahan.gov.in/parivahan/',
+        fee: '₹200 (Learner) / ₹400 (Permanent)',
+        time: '30 days (after learner\'s)',
+        documents: ['Aadhaar card', 'Address proof', 'Age proof (10th marks card)', 'Passport size photos (6)', 'Medical certificate (Form 1A)', 'Learner\'s license (for permanent)'],
+        steps: [
+          'Visit parivahan.gov.in and create an account',
+          'Apply for Learner\'s License (LL) - fill Form 2',
+          'Book slot at nearest RTO for LL test',
+          'Pass the written/online test at RTO',
+          'Wait 30 days after getting LL',
+          'Apply for Permanent DL - fill Form 4',
+          'Book driving test slot at RTO',
+          'Pass driving test and collect DL'
+        ],
+        offices: ['RTO Jayanagar', 'RTO Rajajinagar', 'RTO Indiranagar', 'RTO Yeshwanthpur', 'Sub-RTO in your district']
+      },
+      {
+        id: 'income-cert',
+        title: 'Income Certificate',
+        icon: 'indian-rupee',
+        category: 'documents',
+        desc: 'Get income certificate from Tahsildar office for scholarships and government schemes.',
+        applyLink: 'https://sevasindhu.karnataka.gov.in/',
+        fee: '₹25',
+        time: '7-15 days',
+        documents: ['Aadhaar card', 'Ration card', 'Salary slip / Income declaration', 'Self-declaration affidavit', 'Village accountant report (rural)'],
+        steps: [
+          'Visit Seva Sindhu portal or Nadakacheri',
+          'Fill income certificate application form',
+          'Attach salary slip or self-declaration',
+          'Submit at Tahsildar office or online',
+          'Village accountant verifies (rural areas)',
+          'Collect certificate after verification'
+        ],
+        offices: ['Tahsildar Office in your taluk', 'Seva Sindhu centers', 'Nadakacheri counters']
+      },
+      {
+        id: 'caste-cert',
+        title: 'Caste Certificate',
+        icon: 'scroll-text',
+        category: 'documents',
+        desc: 'Apply for SC/ST/OBC caste certificate required for reservations and scholarships.',
+        applyLink: 'https://sevasindhu.karnataka.gov.in/',
+        fee: '₹25',
+        time: '15-30 days',
+        documents: ['Aadhaar card', 'Parent\'s caste certificate', 'Ration card', 'SSLC marks card', 'Village accountant report', 'Two witnesses affidavit'],
+        steps: [
+          'Visit Seva Sindhu portal or Tahsildar office',
+          'Fill caste certificate application form',
+          'Attach parent\'s caste certificate & ID proofs',
+          'Get village accountant report',
+          'Submit with witness affidavits',
+          'Tahsildar verifies and issues certificate'
+        ],
+        offices: ['Tahsildar Office', 'Seva Sindhu Kendras', 'Revenue Department offices']
+      },
+      {
+        id: 'bus-pass',
+        title: 'Student Bus Pass (KSRTC)',
+        icon: 'bus',
+        category: 'transport',
+        desc: 'Apply for discounted student bus pass for KSRTC  buses in Karnataka.',
+        applyLink: 'https://sevasindhu.karnataka.gov.in/',
+        fee: '₹500-₹3000 (varies by distance)',
+        time: '3-7 days',
+        documents: ['Student ID card', 'College/School bonafide certificate', 'Aadhaar card', 'Passport size photos (2)', 'Previous bus pass (for renewal)', 'Fee receipt'],
+        steps: [
+          'Get bonafide certificate from your institution',
+          'Visit nearest BMTC/KSRTC bus pass counter',
+          'Fill student bus pass application form',
+          'Submit documents and passport photos',
+          'Pay the applicable fee based on distance',
+          'Collect bus pass (same day or 3-7 days)',
+          'For BMTC online: visit mybmtc.com portal'
+        ],
+        offices: ['BMTC Bus Pass Counter, Majestic', 'BMTC Counter, Shivajinagar', 'KSRTC Bus Stand counters', 'Kempegowda Bus Station']
+      },
+      {
+        id: 'scholarship-postmatric',
+        title: 'Post-Matric Scholarship (SC/ST)',
+        icon: 'graduation-cap',
+        category: 'education',
+        desc: 'Government scholarship for SC/ST students studying post-10th in Karnataka.',
+        applyLink: 'https://scholarships.gov.in/',
+        fee: 'Free',
+        time: '30-60 days (processing)',
+        documents: ['Caste certificate', 'Income certificate (below ₹2.5 lakh)', 'SSLC/PUC marks card', 'College admission letter', 'Bank passbook (student\'s name)', 'Aadhaar card', 'Fee receipt'],
+        steps: [
+          'Visit sw.kar.nic.in (Social Welfare Dept)',
+          'Register with Aadhaar and mobile number',
+          'Fill scholarship application form online',
+          'Upload caste & income certificates',
+          'Upload marks cards and admission proof',
+          'Submit and note application ID',
+          'Track status online - disbursement to bank'
+        ],
+        offices: ['District Social Welfare Office', 'Backward Classes Department', 'College scholarship cell']
+      },
+      {
+        id: 'scholarship-vidyasiri',
+        title: 'Vidyasiri Scholarship',
+        icon: 'book-open',
+        category: 'education',
+        desc: 'Scholarship for OBC/Minority students in Karnataka for higher education.',
+        applyLink: 'https://scholarships.gov.in/',
+        fee: 'Free',
+        time: '30-45 days',
+        documents: ['Caste certificate (OBC/Minority)', 'Income certificate (below ₹1 lakh)', 'Marks cards', 'College bonafide', 'Bank passbook', 'Aadhaar linked mobile'],
+        steps: [
+          'Visit SSP (State Scholarship Portal)',
+          'Create account and verify Aadhaar',
+          'Select Vidyasiri scheme and fill form',
+          'Upload all required documents',
+          'Get institution verification',
+          'Submit and track application status'
+        ],
+        offices: ['Backward Classes Welfare Dept', 'Minority Welfare Office', 'District Commissioner office']
+      },
+      {
+        id: 'ration-card',
+        title: 'Ration Card (BPL/APL)',
+        icon: 'wheat',
+        category: 'welfare',
+        desc: 'Apply for new ration card or add/remove members in Karnataka.',
+        applyLink: 'https://ahara.kar.nic.in/',
+        fee: '₹5',
+        time: '15-30 days',
+        documents: ['Aadhaar card (all members)', 'Address proof', 'Income certificate', 'Gas connection proof', 'Passport size photos', 'Old ration card (if any)'],
+        steps: [
+          'Visit ahara.kar.nic.in or Atalji Janasnehi Kendra',
+          'Fill ration card application form',
+          'Attach Aadhaar of all family members',
+          'Submit income and address proof',
+          'Inspector verifies at your address',
+          'Card issued after verification (BPL/APL/AAY)'
+        ],
+        offices: ['Taluk Supply Office', 'Atalji Janasnehi Kendra', 'Food & Civil Supplies Dept']
+      },
+      {
+        id: 'domicile-cert',
+        title: 'Domicile Certificate',
+        icon: 'home',
+        category: 'documents',
+        desc: 'Prove Karnataka residency for education admissions and government jobs.',
+        applyLink: 'https://sevasindhu.karnataka.gov.in/',
+        fee: '₹25',
+        time: '7-15 days',
+        documents: ['Aadhaar card', 'SSLC marks card', 'Ration card', 'Voter ID', 'Electricity/Water bill', 'Residence proof (7+ years)'],
+        steps: [
+          'Visit Seva Sindhu or Tahsildar office',
+          'Fill domicile certificate application',
+          'Provide proof of 7+ years residence',
+          'Submit utility bills and ID proofs',
+          'Tahsildar verifies residence',
+          'Collect domicile certificate'
+        ],
+        offices: ['Tahsildar Office', 'Seva Sindhu Kendras', 'Revenue offices']
+      },
+      {
+        id: 'passport',
+        title: 'Passport Application',
+        icon: 'plane',
+        category: 'documents',
+        desc: 'Apply for fresh passport or renewal through Passport Seva.',
+        applyLink: 'https://www.passportindia.gov.in/',
+        fee: '₹1,500 (normal) / ₹3,500 (tatkal)',
+        time: '30-45 days (normal)',
+        documents: ['Aadhaar card', 'PAN card', 'Voter ID', 'Birth certificate/SSLC', 'Address proof', 'Old passport (renewal)'],
+        steps: [
+          'Visit passportindia.gov.in',
+          'Register and fill application online',
+          'Pay fee and book appointment at PSK',
+          'Visit Passport Seva Kendra with originals',
+          'Biometric verification at PSK',
+          'Police verification at your address',
+          'Passport dispatched via Speed Post'
+        ],
+        offices: ['PSK Lalbagh, Bengaluru', 'POPSK locations across Karnataka', 'RPO Bengaluru, Residency Road']
+      },
+      {
+        id: 'arogya-sanjeevani',
+        title: 'Ayushman Bharat (Health Card)',
+        icon: 'heart-pulse',
+        category: 'health',
+        desc: 'Get ₹5 lakh health insurance cover under Ayushman Bharat scheme.',
+        applyLink: 'https://pmjay.gov.in/',
+        fee: 'Free',
+        time: '15-30 days',
+        documents: ['Aadhaar card', 'Ration card (BPL)', 'Family details', 'Mobile number'],
+        steps: [
+          'Check eligibility at mera.pmjay.gov.in',
+          'Visit nearest Ayushman Mitra at hospital/CSC',
+          'Verify identity with Aadhaar',
+          'Get e-card generated on spot',
+          'Use at any empaneled hospital for cashless treatment'
+        ],
+        offices: ['District hospitals with Ayushman counters', 'Common Service Centers (CSC)', 'PHC & CHC centers']
+      },
+      {
+        id: 'property-khata',
+        title: 'Property Khata Transfer',
+        icon: 'building-2',
+        category: 'documents',
+        desc: 'Transfer property khata (A Khata/B Khata) in BBMP limits.',
+        applyLink: 'https://bbmponline.karnataka.gov.in/',
+        fee: '₹100 - ₹500',
+        time: '30-45 days',
+        documents: ['Sale deed', 'Previous khata', 'Tax paid receipts', 'Encumbrance certificate', 'Aadhaar & PAN', 'Building plan approval'],
+        steps: [
+          'Visit BBMP Sahaya or bbmponline portal',
+          'Fill khata transfer application',
+          'Upload sale deed and tax receipts',
+          'Pay transfer fee online',
+          'BBMP revenue inspector verifies',
+          'Khata transferred and extract issued'
+        ],
+        offices: ['BBMP Zonal Office', 'BBMP Head Office', 'Sub-Registrar Office']
+      },
+      {
+        id: 'employment-card',
+        title: 'Employment Registration',
+        icon: 'briefcase',
+        category: 'welfare',
+        desc: 'Register at Employment Exchange for government job notifications.',
+        applyLink: 'https://employment.kar.nic.in/',
+        fee: 'Free',
+        time: '1-3 days',
+        documents: ['SSLC and above marks cards', 'Aadhaar card', 'Passport photos', 'Caste certificate (if applicable)', 'Disability certificate (if applicable)'],
+        steps: [
+          'Visit employment.kar.nic.in',
+          'Register online with qualifications',
+          'Visit District Employment Office for verification',
+          'Get employment registration card',
+          'Renew every 3 years',
+          'Receive job notifications based on qualifications'
+        ],
+        offices: ['District Employment Exchange', 'University Employment Info Bureau', 'Taluk-level employment offices']
+      },
+      {
+        id: 'senior-citizen',
+        title: 'Senior Citizen Card & Pension',
+        icon: 'user-check',
+        category: 'welfare',
+        desc: 'Apply for senior citizen ID and Sandhya Suraksha pension scheme.',
+        applyLink: 'https://sevasindhu.karnataka.gov.in/',
+        fee: 'Free',
+        time: '15-30 days',
+        documents: ['Age proof (60+ years)', 'Aadhaar card', 'BPL card / Income certificate', 'Bank passbook', 'Passport photos'],
+        steps: [
+          'Visit Seva Sindhu or Taluk office',
+          'Fill Sandhya Suraksha pension form',
+          'Submit age and income proof',
+          'Taluk verification process',
+          'Pension credited monthly to bank account (₹600/month)'
+        ],
+        offices: ['Taluk Social Welfare Office', 'Seva Sindhu Kendra', 'Gram Panchayat (rural)']
+      },
+      {
+        id: 'marriage-cert',
+        title: 'Marriage Certificate',
+        icon: 'heart',
+        category: 'documents',
+        desc: 'Register marriage and get certificate from Sub-Registrar office.',
+        applyLink: 'https://kaverionline.karnataka.gov.in/',
+        fee: '₹500',
+        time: '7-15 days',
+        documents: ['Marriage invitation card', 'Wedding photos', 'Aadhaar of both spouses', 'Age proof', 'Address proof', 'Witness Aadhaar (3 witnesses)', 'Priest certificate (if applicable)'],
+        steps: [
+          'Visit Kaveri online portal or Sub-Registrar',
+          'Fill marriage registration form',
+          'Both spouses and 3 witnesses must be present',
+          'Submit photos and documents',
+          'Pay registration fee',
+          'Sub-Registrar verifies and issues certificate'
+        ],
+        offices: ['Sub-Registrar Office (jurisdiction)', 'BBMP Marriage Registration counter', 'Kaveri Online centers']
+      },
+      {
+        id: 'death-cert',
+        title: 'Death Certificate',
+        icon: 'file-text',
+        category: 'documents',
+        desc: 'Register death and obtain certificate from municipal authorities.',
+        applyLink: 'https://crsorgi.gov.in/web/index.php/auth/login',
+        fee: '₹0 (within 21 days) / ₹50 (delayed)',
+        time: '7 days',
+        documents: ['Hospital death summary', 'Deceased Aadhaar', 'Informant Aadhaar', 'Proof of place of death'],
+        steps: [
+          'Report death within 21 days',
+          'Visit crsorgi.gov.in or municipal office',
+          'Fill death registration form',
+          'Submit hospital records',
+          'Registrar issues certificate'
+        ],
+        offices: ['BBMP Office (urban)', 'Gram Panchayat (rural)', 'Hospital registration desk']
+      },
+      {
+        id: 'farmer-cert',
+        title: 'Farmer Certificate & PM-Kisan',
+        icon: 'sprout',
+        category: 'welfare',
+        desc: 'Get farmer certificate and enroll in PM-Kisan for ₹6000/year benefit.',
+        applyLink: 'https://pmkisan.gov.in/',
+        fee: 'Free',
+        time: '15-30 days',
+        documents: ['Land records (RTC/Pahani)', 'Aadhaar card', 'Bank passbook', 'Caste certificate', 'Self-declaration'],
+        steps: [
+          'Visit pmkisan.gov.in or Raitha Samparka Kendra',
+          'Fill registration form with land details',
+          'Submit Aadhaar-linked bank details',
+          'Verification by Agriculture dept',
+          'Receive ₹2000 every 4 months to bank'
+        ],
+        offices: ['Raitha Samparka Kendra', 'Taluk Agriculture Office', 'Gram Panchayat with CSC']
+      },
+      {
+        id: 'disability-cert',
+        title: 'Disability Certificate (UDID)',
+        icon: 'accessibility',
+        category: 'health',
+        desc: 'Get Unique Disability ID card for concessions and government benefits.',
+        applyLink: 'https://www.swavlambancard.gov.in/',
+        fee: 'Free',
+        time: '15-30 days',
+        documents: ['Medical reports', 'Aadhaar card', 'Passport photos', 'Doctor referral letter'],
+        steps: [
+          'Visit swavlambancard.gov.in',
+          'Register and fill UDID application',
+          'Book medical assessment at district hospital',
+          'Attend medical board examination',
+          'UDID card generated with disability percentage',
+          'Use for travel concessions, scholarships, and jobs'
+        ],
+        offices: ['District Hospital Medical Board', 'NIMHANS (Bengaluru)', 'Taluk hospitals']
+      }
+    ];
+
+    const serviceCenters = [
+      { name: 'Seva Sindhu Kendra - Vidhana Soudha', address: 'Dr. Ambedkar Road, Bengaluru - 560001', phone: '080-22253125', services: 'Income, Caste, Domicile, Senior Citizen' },
+      { name: 'BBMP Head Office', address: 'Hudson Circle, Bengaluru - 560002', phone: '080-22975803', services: 'Birth/Death Certificate, Khata, Trade License' },
+      { name: 'RTO - Jayanagar', address: 'Jayanagar 4th Block, Bengaluru - 560011', phone: '080-26531900', services: 'Driving License, Vehicle Registration, Transfer' },
+      { name: 'Passport Seva Kendra - Lalbagh', address: 'Lalbagh Road, Bengaluru - 560027', phone: '1800-258-1800', services: 'Passport Application, Renewal, Tatkal' },
+      { name: 'BMTC Bus Pass Counter - Majestic', address: 'Kempegowda Bus Station, Bengaluru', phone: '080-22952522', services: 'Student Bus Pass, General Pass' },
+      { name: 'District Commissioner Office', address: 'K.G. Road, Bengaluru - 560009', phone: '080-22212413', services: 'All Certificates, Revenue matters' },
+      { name: 'Atalji Janasnehi Kendra - Indiranagar', address: '100 Feet Road, Indiranagar, Bengaluru', phone: '080-25208100', services: 'Ration Card, Aadhaar, Bill Payments' },
+      { name: 'Social Welfare Department', address: 'MS Building, Bengaluru - 560001', phone: '080-22353938', services: 'Scholarships, Pension, Welfare schemes' }
+    ];
+
+    let currentCategory = 'all';
+
+    function renderServices(filteredServices) {
+      const grid = document.getElementById('services-grid');
+      grid.innerHTML = '';
+      if (filteredServices.length === 0) {
+        grid.innerHTML = '<div class="col-span-full text-center py-12 text-gray-500"><i data-lucide="search-x" class="w-12 h-12 mx-auto mb-4 opacity-50"></i><p class="text-lg">No services found. Try a different search.</p></div>';
+        lucide.createIcons();
+        return;
+      }
+      filteredServices.forEach((s, i) => {
+        const card = document.createElement('div');
+        card.className = `glass rounded-xl p-5 card-hover cursor-pointer fade-in stagger-${(i % 6) + 1}`;
+        card.onclick = () => showDetail(s.id);
+        card.innerHTML = `
+          <div class="flex items-start gap-3 mb-3">
+            <div class="w-10 h-10 rounded-lg bg-amber-500/20 flex items-center justify-center flex-shrink-0">
+              <i data-lucide="${s.icon}" class="w-5 h-5 text-amber-400"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <h3 class="font-semibold text-white text-sm leading-tight">${s.title}</h3>
+              <span class="inline-block mt-1 text-[10px] uppercase tracking-wider text-amber-400/70 bg-amber-500/10 px-2 py-0.5 rounded">${s.category}</span>
+            </div>
+          </div>
+          <p class="text-gray-400 text-xs leading-relaxed mb-3">${s.desc}</p>
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="text-gray-500"><i data-lucide="clock" class="w-3 h-3 inline mr-1"></i>${s.time}</span>
+            <span class="text-amber-400 font-medium">${s.fee}</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    function filterServices() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      let filtered = services;
+      if (currentCategory !== 'all') filtered = filtered.filter(s => s.category === currentCategory);
+      if (q) filtered = filtered.filter(s => s.title.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q) || s.category.toLowerCase().includes(q));
+      renderServices(filtered);
+    }
+
+    function filterByCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll('#category-tabs button').forEach(b => {
+        b.classList.remove('tab-active');
+        if (!b.classList.contains('glass')) b.classList.add('glass');
+      });
+      const active = document.querySelector(`#category-tabs button[data-cat="${cat}"]`);
+      active.classList.add('tab-active');
+      active.classList.remove('glass');
+      filterServices();
+    }
+
+    function showDetail(id) {
+      const s = services.find(x => x.id === id);
+      if (!s) return;
+      const modal = document.getElementById('detail-modal');
+      const content = document.getElementById('modal-content');
+      content.innerHTML = `
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-amber-500/20 flex items-center justify-center">
+              <i data-lucide="${s.icon}" class="w-6 h-6 text-amber-400"></i>
+            </div>
+            <div>
+              <h2 class="font-heading text-xl md:text-2xl font-bold text-white">${s.title}</h2>
+              <span class="text-xs text-amber-400 uppercase tracking-wider">${s.category}</span>
+            </div>
+          </div>
+          <button onclick="closeModal()" class="p-2 rounded-lg hover:bg-gray-700 transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <p class="text-gray-300 mb-6">${s.desc}</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
+          <div class="glass rounded-lg p-3"><span class="text-xs text-gray-400">Fee</span><p class="text-amber-400 font-semibold text-sm">${s.fee}</p></div>
+          <div class="glass rounded-lg p-3"><span class="text-xs text-gray-400">Processing Time</span><p class="text-amber-400 font-semibold text-sm">${s.time}</p></div>
+        </div>
+
+        <h3 class="font-heading text-lg font-bold text-white mb-4"><i data-lucide="list-checks" class="w-5 h-5 inline mr-2 text-amber-400"></i>Step-by-Step Process</h3>
+        <div class="space-y-3 mb-8">
+          ${s.steps.map((step, i) => `
+            <div class="relative flex gap-3 ${i < s.steps.length - 1 ? 'step-line' : ''}">
+              <div class="w-8 h-8 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center flex-shrink-0 text-amber-400 text-xs font-bold">${i + 1}</div>
+              <p class="text-gray-300 text-sm pt-1.5">${step}</p>
+            </div>
+          `).join('')}
+        </div>
+
+        <h3 class="font-heading text-lg font-bold text-white mb-4"><i data-lucide="file-check" class="w-5 h-5 inline mr-2 text-amber-400"></i>Required Documents</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-8">
+          ${s.documents.map(d => `<div class="flex items-center gap-2 text-sm text-gray-300"><i data-lucide="check-circle-2" class="w-4 h-4 text-green-400 flex-shrink-0"></i>${d}</div>`).join('')}
+        </div>
+
+        <h3 class="font-heading text-lg font-bold text-white mb-4"><i data-lucide="map-pin" class="w-5 h-5 inline mr-2 text-amber-400"></i>Where to Visit</h3>
+        <div class="space-y-2 mb-8">
+          ${s.offices.map(o => `<div class="glass rounded-lg p-3 text-sm text-gray-300 flex items-center gap-2"><i data-lucide="building" class="w-4 h-4 text-amber-400 flex-shrink-0"></i>${o}</div>`).join('')}
+        </div>
+
+        <a href="${s.applyLink}" target="_blank" rel="noopener noreferrer" class="block w-full text-center py-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-[#1a1a2e] font-bold text-lg hover:from-amber-400 hover:to-amber-500 transition shadow-lg shadow-amber-500/20">
+          <i data-lucide="external-link" class="w-5 h-5 inline mr-2"></i>Apply Now Online
+        </a>
+      `;
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal() { document.getElementById('detail-modal').classList.add('hidden'); }
+
+    function showSection(sec) {
+      if (sec === 'nearby') {
+        const list = document.getElementById('centers-list');
+        list.innerHTML = serviceCenters.map(c => `
+          <div class="glass rounded-xl p-4 card-hover">
+            <h4 class="font-semibold text-white text-sm mb-1">${c.name}</h4>
+            <p class="text-gray-400 text-xs mb-2 flex items-start gap-1"><i data-lucide="map-pin" class="w-3 h-3 mt-0.5 text-amber-400 flex-shrink-0"></i>${c.address}</p>
+            <p class="text-gray-400 text-xs mb-2 flex items-center gap-1"><i data-lucide="phone" class="w-3 h-3 text-amber-400"></i>${c.phone}</p>
+            <p class="text-xs text-amber-400/80"><i data-lucide="info" class="w-3 h-3 inline mr-1"></i>${c.services}</p>
+          </div>
+        `).join('');
+        document.getElementById('nearby-section').classList.remove('hidden');
+        lucide.createIcons();
+      }
+    }
+
+    function closeNearby() { document.getElementById('nearby-section').classList.add('hidden'); }
+
+    // Element SDK
+    const defaultConfig = {
+      site_title: 'Karnataka Gov Services',
+      tagline: 'Your one-stop government services guide',
+      background_color: '#0f0f23',
+      surface_color: '#1a1a2e',
+      text_color: '#f3f4f6',
+      primary_action: '#f59e0b',
+      secondary_action: '#d97706',
+      font_family: 'DM Sans',
+      font_size: 14
+    };
+
+    function applyConfig(config) {
+      document.getElementById('site-title').textContent = config.site_title || defaultConfig.site_title;
+      document.getElementById('tagline').textContent = config.tagline || defaultConfig.tagline;
+
+      const bg = config.background_color || defaultConfig.background_color;
+      const surface = config.surface_color || defaultConfig.surface_color;
+      const text = config.text_color || defaultConfig.text_color;
+      const primary = config.primary_action || defaultConfig.primary_action;
+      const font = config.font_family || defaultConfig.font_family;
+      const size = config.font_size || defaultConfig.font_size;
+
+      document.body.style.backgroundColor = bg;
+      document.body.style.color = text;
+      document.body.style.fontFamily = `${font}, DM Sans, sans-serif`;
+      document.body.style.fontSize = `${size}px`;
+
+      document.getElementById('site-title').style.color = primary;
+      document.querySelectorAll('.font-heading').forEach(el => {
+        el.style.fontFamily = `Playfair Display, ${font}, serif`;
+      });
+    }
+
+    window.elementSdk.init({
+      defaultConfig,
+      onConfigChange: async (config) => applyConfig(config),
+      mapToCapabilities: (config) => ({
+        recolorables: [
+          { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+          { get: () => config.surface_color || defaultConfig.surface_color, set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+          { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+          { get: () => config.primary_action || defaultConfig.primary_action, set: (v) => { config.primary_action = v; window.elementSdk.setConfig({ primary_action: v }); } },
+          { get: () => config.secondary_action || defaultConfig.secondary_action, set: (v) => { config.secondary_action = v; window.elementSdk.setConfig({ secondary_action: v }); } }
+        ],
+        borderables: [],
+        fontEditable: { get: () => config.font_family || defaultConfig.font_family, set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); } },
+        fontSizeable: { get: () => config.font_size || defaultConfig.font_size, set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); } }
+      }),
+      mapToEditPanelValues: (config) => new Map([
+        ['site_title', config.site_title || defaultConfig.site_title],
+        ['tagline', config.tagline || defaultConfig.tagline]
+      ])
+    });
+
+    // Initial render
+    renderServices(services);
+    lucide.createIcons();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a08698692b843b9d',t:'MTc4MDkwODA2NA=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
+
